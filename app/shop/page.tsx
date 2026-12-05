@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CategoryCard } from "@/components/CategoryCard";
-import { SearchBar } from "@/components/SearchBar";
 import { SortProducts } from "@/components/SortProducts";
 import { CategoryFilterClient } from "@/components/CategoryFilterClient";
 import { LinkButton } from "@/components/ui/Button";
@@ -35,7 +34,7 @@ export default async function ShopPage({ searchParams }: { searchParams: ShopPar
   const categorySlugs = searchParams.category ? searchParams.category.split(",") : [];
   const activeCategories = categories.filter(c => categorySlugs.includes(c.slug));
   
-  let sortField = "createdAt";
+  let sortField = searchParams.search ? "relevance" : "createdAt";
   let sortOrder: "asc" | "desc" = "desc";
   if (searchParams.sort === "price-asc") {
     sortField = "price";
@@ -46,37 +45,40 @@ export default async function ShopPage({ searchParams }: { searchParams: ShopPar
   }
 
   const currentPage = searchParams.page ? parseInt(searchParams.page, 10) : 1;
-  const { data: products, facets, totalPages, total } = await getProducts({
-    limit: 20,
-    page: isNaN(currentPage) ? 1 : currentPage,
-    category: searchParams.category, // Pass comma-separated string natively
-    search: searchParams.search,
-    sort: sortField,
-    order: sortOrder
-  });
+  const [{ data: products, facets, totalPages, total }, unfilteredFacetsRes] = await Promise.all([
+    getProducts({
+      limit: 20,
+      page: isNaN(currentPage) ? 1 : currentPage,
+      category: searchParams.category, // Pass comma-separated string natively
+      search: searchParams.search,
+      sort: sortField,
+      order: sortOrder
+    }),
+    searchParams.category
+      ? getProducts({ limit: 1, search: searchParams.search })
+      : Promise.resolve(null)
+  ]);
 
+  const facetSource = unfilteredFacetsRes?.facets ?? facets;
   const categoryCounts: Record<string, number> = {};
-  facets?.categories?.forEach((f: any) => {
+  facetSource?.categories?.forEach((f: any) => {
     categoryCounts[f._id] = f.count;
   });
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mb-10 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
-        <div>
-          <p className="text-sm uppercase tracking-normal text-muted">Shop</p>
-          <h1 className="mt-2 text-4xl font-bold">Products</h1>
-          {searchParams.search && (
-            <p className="mt-3 text-muted">Results for: &quot;{searchParams.search}&quot;</p>
-          )}
-        </div>
-        <SearchBar defaultValue={searchParams.search} liveSearch className="md:w-96" />
+      <div className="mb-10">
+        <p className="text-sm uppercase tracking-normal text-muted">Shop</p>
+        <h1 className="mt-2 text-4xl font-bold">Products</h1>
+        {searchParams.search && (
+          <p className="mt-3 text-muted">Results for: &quot;{searchParams.search}&quot;</p>
+        )}
       </div>
 
       <div className="grid gap-10 lg:grid-cols-[240px_1fr]">
         <aside className="space-y-4 self-start lg:sticky lg:top-24">
-          <div className="rounded border border-line bg-white p-4">
-            <h2 className="font-semibold">Categories</h2>
+          <div className="lg:rounded lg:border lg:border-line lg:bg-white lg:p-4">
+            <h2 className="hidden font-semibold lg:block">Categories</h2>
             <CategoryFilterClient categories={categories} counts={categoryCounts} />
           </div>
         </aside>

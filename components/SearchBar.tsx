@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState, useEffect, useRef } from "react";
+import { FormEvent, Suspense, useState, useEffect, useRef } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,17 +16,27 @@ type Suggestion = {
   alt: string;
 };
 
-export function SearchBar({
-  defaultValue = "",
-  compact = false,
-  liveSearch = false,
-  className
-}: {
+type SearchBarProps = {
   defaultValue?: string;
   compact?: boolean;
   liveSearch?: boolean;
   className?: string;
-}) {
+};
+
+export function SearchBar(props: SearchBarProps) {
+  return (
+    <Suspense fallback={<div className={cn("h-10 w-full", props.className)} />}>
+      <SearchBarInner {...props} />
+    </Suspense>
+  );
+}
+
+function SearchBarInner({
+  defaultValue = "",
+  compact = false,
+  liveSearch = false,
+  className
+}: SearchBarProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();

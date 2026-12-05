@@ -36,7 +36,7 @@ export function SortProducts({
   useEffect(() => {
     let isMounted = true;
     async function updateProducts() {
-      let sortField = "createdAt";
+      let sortField = searchVal ? "relevance" : "createdAt";
       let sortOrder: "asc" | "desc" = "desc";
       if (sortVal === "price-asc") {
         sortField = "price";
@@ -84,7 +84,7 @@ export function SortProducts({
     try {
       const nextPage = page + 1;
       
-      let sortField = "createdAt";
+      let sortField = (currentSearchParams.get("search") || searchParams.search) ? "relevance" : "createdAt";
       let sortOrder: "asc" | "desc" = "desc";
       if (searchParams.sort === "price-asc") {
         sortField = "price";
@@ -131,10 +131,10 @@ export function SortProducts({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-end">
+      <div className="flex items-center justify-end">
         <select
           aria-label="Sort products"
-          className="h-11 rounded border border-line bg-white px-3 text-sm outline-none focus:border-ink"
+          className="h-10 w-auto rounded border border-line bg-white px-3 text-sm outline-none focus:border-ink"
           value={searchParams.sort || "default"}
           onChange={(event) => handleSortChange(event.target.value)}
         >

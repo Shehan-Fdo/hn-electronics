@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Category } from "@/types/api";
 import { cn } from "@/lib/utils";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 export function CategoryFilterClient({
   categories,
@@ -15,6 +15,25 @@ export function CategoryFilterClient({
   const router = useRouter();
   const searchParams = useSearchParams();
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!dropdownOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDropdownOpen(false);
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [dropdownOpen]);
   
   // Local state for instant visual feedback before router navigation completes
   const [optimisticSlugs, setOptimisticSlugs] = useState<string[]>(
@@ -61,7 +80,7 @@ export function CategoryFilterClient({
   return (
     <div>
       {/* Mobile Dropdown Toggle */}
-      <div className="lg:hidden relative">
+      <div ref={dropdownRef} className="lg:hidden relative">
         <button
           onClick={() => setDropdownOpen(!dropdownOpen)}
           className="w-full rounded border border-line bg-white px-3 py-2.5 text-sm text-left outline-none focus:border-ink flex items-center justify-between"
@@ -98,12 +117,12 @@ export function CategoryFilterClient({
       </div>
 
       {/* Desktop List */}
-      <div className="hidden lg:grid gap-1 mt-4">
+      <div className="hidden lg:flex lg:flex-col gap-1 mt-4 w-full min-w-0 max-h-[calc(100vh-12rem)] overflow-y-auto overflow-x-hidden pr-1 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-neutral-300 [&::-webkit-scrollbar-track]:bg-transparent">
         <button
           onClick={clearAll}
           className={cn(
-            "rounded px-3 py-2 text-sm text-left hover:bg-neutral-100",
-            optimisticSlugs.length === 0 && "bg-ink text-white hover:bg-ink"
+            "w-full rounded px-3 py-2 text-sm text-left",
+            optimisticSlugs.length === 0 ? "bg-ink text-white" : "hover:bg-neutral-100"
           )}
         >
           All products
@@ -114,7 +133,7 @@ export function CategoryFilterClient({
             <label
               key={category._id}
               className={cn(
-                "flex items-center gap-3 rounded px-3 py-2 text-sm hover:bg-neutral-100 cursor-pointer",
+                "flex items-center gap-3 w-full min-w-0 rounded px-3 py-2 text-sm hover:bg-neutral-100 cursor-pointer",
                 isSelected && "bg-neutral-100 font-medium"
               )}
             >
@@ -122,10 +141,10 @@ export function CategoryFilterClient({
                 type="checkbox"
                 checked={isSelected}
                 onChange={() => toggleCategory(category.slug)}
-                className="rounded border-line accent-ink"
+                className="shrink-0 rounded border-line accent-ink"
               />
-              <span className="flex-1 truncate">{category.name}</span>
-              <span className="text-xs opacity-70">{counts[category._id] || 0}</span>
+              <span className="flex-1 min-w-0 truncate">{category.name}</span>
+              <span className="shrink-0 text-xs opacity-70">{counts[category._id] || 0}</span>
             </label>
           );
         })}

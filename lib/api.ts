@@ -2,7 +2,7 @@ import { ProductQuery, Category, Product } from "@/types/api";
 
 const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
-function buildUrl(path: string, params: Record<string, string | number | undefined> = {}) {
+function buildUrl(path: string, params: Record<string, string | number | boolean | undefined> = {}) {
   if (!baseUrl) {
     throw new Error("NEXT_PUBLIC_API_URL environment variable is not configured.");
   }
@@ -20,7 +20,7 @@ function buildUrl(path: string, params: Record<string, string | number | undefin
   return url.toString();
 }
 
-async function apiFetch<T>(path: string, params?: Record<string, string | number | undefined>, options?: RequestInit) {
+async function apiFetch<T>(path: string, params?: Record<string, string | number | boolean | undefined>, options?: RequestInit) {
   const url = buildUrl(path, params);
   const isProduction = process.env.NODE_ENV === "production";
   

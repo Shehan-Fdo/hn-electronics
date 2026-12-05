@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Menu, ShoppingBag, X } from "lucide-react";
+import { Menu, Search, ShoppingBag, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { useCart } from "@/context/CartContext";
@@ -17,6 +17,7 @@ const links = [
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const { itemCount } = useCart();
 
   return (
@@ -37,6 +38,19 @@ export function Navbar() {
         </div>
         <div className="flex items-center justify-end gap-4 sm:gap-5 md:flex-1">
           <SearchBar compact liveSearch className="hidden w-full max-w-[200px] xl:max-w-sm lg:flex" />
+          <motion.button
+            className="shrink-0 rounded border border-line p-2 transition-colors hover:border-ink lg:hidden"
+            aria-label="Toggle search"
+            onClick={() => setMobileSearchOpen((prev) => !prev)}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.12, ease: smoothEase }}
+          >
+            {mobileSearchOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Search className="h-5 w-5" aria-hidden="true" />
+            )}
+          </motion.button>
           <motion.div
             className="shrink-0"
             whileTap={{ scale: 0.97 }}
@@ -73,6 +87,11 @@ export function Navbar() {
           </motion.button>
         </div>
       </nav>
+      {mobileSearchOpen && (
+        <div className="border-t border-line bg-white px-4 py-3 lg:hidden">
+          <SearchBar compact liveSearch />
+        </div>
+      )}
     </header>
       <AnimatePresence>
         {open && (
