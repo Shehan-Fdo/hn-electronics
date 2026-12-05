@@ -4,6 +4,7 @@ import "@/app/globals.css";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { CartProvider } from "@/context/CartContext";
 
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans" });
@@ -93,6 +94,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />
+          <a
+            href={`https://wa.me/${(settings?.whatsappNumber || "94770000000").replace(/\D/g, "").replace(/^0/, "94")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Chat on WhatsApp"
+            className="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-whatsapp text-white shadow-lg transition-transform hover:scale-105"
+          >
+            <WhatsAppIcon className="h-6 w-6" />
+          </a>
         </CartProvider>
       </body>
     </html>
