@@ -14,7 +14,8 @@ type ShopParams = {
   page?: string;
 };
 
-export async function generateMetadata({ searchParams }: { searchParams: ShopParams }): Promise<Metadata> {
+export async function generateMetadata({ searchParams: searchParamsPromise }: { searchParams: Promise<ShopParams> }): Promise<Metadata> {
+  const searchParams = await searchParamsPromise;
   const canonical = searchParams.category
     ? `/shop?category=${searchParams.category}`
     : "/shop";
@@ -28,7 +29,8 @@ export async function generateMetadata({ searchParams }: { searchParams: ShopPar
   };
 }
 
-export default async function ShopPage({ searchParams }: { searchParams: ShopParams }) {
+export default async function ShopPage({ searchParams: searchParamsPromise }: { searchParams: Promise<ShopParams> }) {
+  const searchParams = await searchParamsPromise;
   const categories = await getCategories();
   
   const categorySlugs = searchParams.category ? searchParams.category.split(",") : [];
