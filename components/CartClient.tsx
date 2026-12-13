@@ -72,6 +72,42 @@ export function CartClient({ whatsappNumber }: { whatsappNumber?: string }) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
+  // Wholesale prices are no longer in the public API. For a logged-in admin,
+  // fetch them from the admin-only endpoint and merge them into the cart items.
+  const idsKey = items.map((i) => i.product._id).sort().join(",");
+  useEffect(() => {
+    if (!isReady || !isAdmin || !token || !idsKey) return;
+    const missing = items.filter((i) => i.product.wholesalePrice === undefined).map((i) => i.product._id);
+    if (missing.length === 0) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || "https://api.hnelectronics.lk/api";
+        const res = await fetch(`${baseUrl}/products/admin/wholesale-prices`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ ids: missing }),
+        });
+        if (!res.ok || cancelled) return;
+        const prices: Record<string, number> = (await res.json()).data || {};
+        if (Object.keys(prices).length === 0) return;
+        replaceCart(
+          items.map((i) =>
+            prices[i.product._id] !== undefined
+              ? { ...i, product: { ...i.product, wholesalePrice: prices[i.product._id] } }
+              : i
+          )
+        );
+      } catch (err) {
+        console.error("Failed to load wholesale prices", err);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isReady, isAdmin, token, idsKey]);
+
   // Handle Draft Restoration
   useEffect(() => {
     const draftId = searchParams?.get('draftId');
